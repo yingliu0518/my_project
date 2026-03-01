@@ -1,0 +1,53 @@
+[
+  {
+    "category": "infrastructure",
+    "description": "项目目录结构和基础配置文件创建",
+    "steps": [
+      "创建app目录结构",
+      "创建requirements.txt依赖文件",
+      "创建.env配置文件模板",
+      "创建main.py入口文件"
+    ],
+    "passes": true
+  },
+  {
+    "category": "database",
+    "description": "数据库模型创建 - 业务场景通用模板表",
+    "steps": [
+      "创建SQLAlchemy模型BusinessSceneTemplate",
+      "包含所有必需字段(id, l1~l4, 各种prompt和setting字段)",
+      "添加主键和索引"
+    ],
+    "passes": true
+  },
+  {
+    "category": "api",
+    "description": "自然语言解析接口 POST /api/v1/agent/config/parse",
+    "steps": [
+      "接收用户query和slots_info",
+      "调用外部LLM接口解析自然语言",
+      "返回格式化的模板数据(sessionId, monitorName, followUpMethod等)"
+    ],
+    "passes": true
+  },
+  {
+    "category": "testing",
+    "description": "测试数据库和测试数据",
+    "steps": [
+      "创建测试数据库初始化脚本",
+      "写入测试业务场景模板数据",
+      "验证数据库连接"
+    ],
+    "passes": true
+  },
+  {
+    "category": "testing",
+    "description": "接口测试验证",
+    "steps": [
+      "启动服务",
+      "测试自然语言解析接口",
+      "验证返回数据格式正确"
+    ],
+    "passes": true
+  }
+]
