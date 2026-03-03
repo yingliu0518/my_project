@@ -3,75 +3,129 @@
 ## 2026-03-01 会话开始
 
 ### 项目信息
-- 项目名称: 交互智能体
+- 项目名称: 规则引擎配置智能体
 - 开发语言: Python 3.13
 - 服务框架: FastAPI
 - 数据库: SQLite (开发测试) / PostgreSQL (生产)
 
 ### 业务背景
-该项目为智能体后端服务，前台传入用户原始Query以及query包含的场景（L1)/子场景（L2)/监控任务名称（L3）和监控指标（L4），将用户想要监控的任务制作成一个模板给前端展示。
+该项目为规则引擎配置智能体，智能体根据口语化规则描述以及场景信息，通过查询该场景的数据源/以及各个数据表字段的涵义，调用规则配置接口配置数据处理规则，或数值计算规则达到数据筛选/推理的能力。
 
-### 开发任务
-根据接口开发文档，需要开发以下接口：
-1. POST /api/v1/agent/config/parse - 自然语言解析模板生成接口
-
-### 数据表
-1. 业务场景通用模板表 (business_scene_template)
+解决规则引擎配置过于IT化，业务人员使用不明白的问题。
 
 ---
 
-## 2026-03-01 开发完成
+## 已完成功能
 
-### 已完成功能
-1. ✅ 项目目录结构和基础配置文件创建
-2. ✅ 数据库模型创建 - 业务场景通用模板表
-3. ✅ 自然语言解析接口 POST /api/v1/agent/config/parse
-4. ✅ 测试数据库和测试数据初始化
-5. ✅ 接口测试验证通过
+### 1. 规则引擎配置SKILL创建
+**位置**: `.trae/skills/rule-engine-config/SKILL.md`
 
-### 项目结构
+### 2. 自然语言解析模板生成接口
+**接口**: `POST /api/v1/agent/config/parse`
+
+### 3. 规则引擎配置接口 (新增)
+**接口**: `POST /api/v1/agent/confirm`
+
+**功能**: 用户输入自然语言，智能体自动配置规则引擎规则
+
+**核心特性**:
+- 调用大模型学习规则引擎SKILL
+- 自动规划并执行规则配置流程
+- 创建工作空间和plan.txt记录执行过程
+- 迭代执行直到满足用户需求
+
+---
+
+## 项目结构
 ```
 my_project/
+├── .trae/
+│   └── skills/
+│       └── rule-engine-config/
+│           └── SKILL.md           # 规则引擎配置SKILL
 ├── app/
 │   ├── api/v1/
 │   │   ├── __init__.py
-│   │   └── agent.py          # 智能体配置接口
+│   │   ├── agent.py               # 自然语言解析接口
+│   │   └── rule_config.py         # 规则引擎配置接口
 │   ├── core/
-│   │   └── config.py         # 配置管理
+│   │   └── config.py              # 配置管理
 │   ├── schemas/
-│   │   └── __init__.py       # Pydantic模型
+│   │   └── __init__.py            # Pydantic模型
 │   ├── services/
-│   │   └── llm_service.py    # LLM服务
-│   ├── database.py           # 数据库模型
-│   ├── init_data.py          # 测试数据初始化
-│   └── main.py               # FastAPI入口
-├── feature_list.json         # 功能列表
-├── progress.txt              # 进度日志
-├── init.sh                   # 初始化脚本
-├── requirements.txt          # 依赖
-├── .env                      # 环境变量
-└── interactive_agent.db      # SQLite数据库
+│   │   ├── llm_service.py         # LLM服务
+│   │   ├── rule_engine_service.py # 规则引擎外部接口服务
+│   │   ├── agent_planner_service.py # Agent规划服务
+│   │   └── workspace_manager.py   # 工作空间管理
+│   ├── workspaces/                # 任务工作空间目录
+│   ├── database.py                # 数据库模型
+│   ├── init_data.py               # 测试数据初始化
+│   └── main.py                    # FastAPI入口
+├── feature_list.json              # 功能列表
+├── progress.txt                   # 进度日志
+├── init.sh                        # 初始化脚本
+├── requirements.txt               # 依赖
+├── .env                           # 环境变量
+└── interactive_agent.db           # SQLite数据库
+```
 
-### 测试结果
-接口测试成功，返回格式正确：
+---
+
+## 核心服务说明
+
+### 1. Agent规划服务 (agent_planner_service.py)
+- 加载规则引擎SKILL内容
+- 构建系统提示词引导大模型
+- 迭代执行规划-执行-反馈循环
+- 最大迭代次数: 20次
+
+### 2. 规则引擎服务 (rule_engine_service.py)
+封装外部规则引擎接口:
+- `getRuleInputConfig`: 查询场景数据源
+- `insertRule`: 配置/修改规则
+- `generate_rule_method`: 生成规则方法
+- `execute_rule`: 执行规则
+
+### 3. 工作空间管理 (workspace_manager.py)
+- 为每个请求创建独立工作空间
+- 生成plan.txt记录执行过程
+- 支持追加执行日志
+
+---
+
+## 测试结果
+
+### POST /api/v1/agent/confirm 接口测试
+请求:
 ```json
 {
-  "code": 200,
-  "data": {
-    "sessionId": "cc07c0d3-5d7e-4317-9891-058e87c289fc",
-    "monitorName": "进度监控",
-    "followUpMethod": "RFX正推跟催",
-    "dependencyRelationShip": {},
-    "followUpRule": [],
-    "followUpMessageTemplate": [],
-    "followUpFrequency": "每周一上午",
-    "followUpPerson": "项目PD",
-    "followUpTools": []
-  }
+  "projectId": "project_001",
+  "slotsInfo": {
+    "project_name": "测试项目",
+    "follow_up_rule": "ECRF等于已完成，DN不为空，PERMIT STATUS等于RELEASED，MOS为空",
+    "l3_scenario": "MOS",
+    "l4_scenario": [
+      {"name": "ECRF", "must": 1},
+      {"name": "DN", "must": 1},
+      {"name": "PERMIT STATUS", "must": 0}
+    ]
+  },
+  "userId": "user_001"
 }
 ```
 
-### 注意事项
+响应:
+```json
+{
+  "code": 200,
+  "status": "创建中..."
+}
+```
+
+---
+
+## 注意事项
 - 当前使用SQLite作为开发测试数据库
 - 生产环境需配置PostgreSQL数据库
 - LLM API URL需要配置为实际的LLM服务地址
+- 规则引擎外部接口URL需要配置为实际服务地址

@@ -50,3 +50,6 @@ Thumbs.db
 
 # Cache
 .cache/
+
+# Workspaces
+workspaces/

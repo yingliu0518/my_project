@@ -40,3 +40,27 @@ class ParseResponseData(BaseModel):
 class ParseResponse(BaseModel):
     code: int
     data: ParseResponseData
+
+
+class L4ScenarioItem(BaseModel):
+    name: str
+    must: int
+
+
+class RuleConfigSlotsInfo(BaseModel):
+    project_name: Optional[str] = None
+    follow_up_rule: Optional[str] = None
+    l3_scenario: Optional[str] = None
+    l4_scenario: Optional[List[L4ScenarioItem]] = None
+
+
+class RuleConfigRequest(BaseModel):
+    projectId: str
+    slotsInfo: RuleConfigSlotsInfo
+    taskId: Optional[str] = None
+    userId: str
+
+
+class RuleConfigResponse(BaseModel):
+    code: int
+    status: str
